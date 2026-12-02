@@ -13,6 +13,40 @@ const PALAVRAS_CHAVE: Record<
   Exclude<Segmento, "Não identificado">,
   string[]
 > = {
+  Saúde: [
+    "saude",
+    "clinica",
+    "hospital",
+    "medico",
+    "medica",
+    "odontologia",
+    "dentista",
+    "laboratorio",
+    "exames",
+    "fisioterapia",
+    "psicologia",
+    "farmacia",
+    "estetica",
+    "bem-estar",
+  ],
+  
+  Educação: [
+    "educacao",
+    "escola",
+    "colegio",
+    "faculdade",
+    "universidade",
+    "curso",
+    "cursos",
+    "ensino",
+    "treinamento",
+    "capacitacao",
+    "aluno",
+    "alunos",
+    "ead",
+    "pos-graduacao",
+  ],
+
   Tecnologia: [
     "tecnologia",
     "software",

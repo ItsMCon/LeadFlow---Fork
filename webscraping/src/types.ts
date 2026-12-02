@@ -25,11 +25,13 @@ export interface DadosNormalizados {
 // ============================================
 
 export type Segmento =
+  | "Saúde"
+  | "Educação"
   | "Tecnologia"
-  | "Consultoria"
   | "Indústria"
   | "Comércio"
   | "Serviços"
+  | "Consultoria"
   | "Não identificado";
 
 export type NivelConfianca = "alta" | "media" | "baixa";

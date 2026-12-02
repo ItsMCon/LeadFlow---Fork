@@ -6,6 +6,38 @@ exports.identificarSegmento = identificarSegmento;
 // ============================================
 // Palavras-chave associadas a cada segmento.
 const PALAVRAS_CHAVE = {
+    Saúde: [
+        "saude",
+        "clinica",
+        "hospital",
+        "medico",
+        "medica",
+        "odontologia",
+        "dentista",
+        "laboratorio",
+        "exames",
+        "fisioterapia",
+        "psicologia",
+        "farmacia",
+        "estetica",
+        "bem-estar",
+    ],
+    Educação: [
+        "educacao",
+        "escola",
+        "colegio",
+        "faculdade",
+        "universidade",
+        "curso",
+        "cursos",
+        "ensino",
+        "treinamento",
+        "capacitacao",
+        "aluno",
+        "alunos",
+        "ead",
+        "pos-graduacao",
+    ],
     Tecnologia: [
         "tecnologia",
         "software",
