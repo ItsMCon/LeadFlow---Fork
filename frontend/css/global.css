@@ -1,0 +1,223 @@
+/* ============================================
+   LEADFLOW - ESTILOS GLOBAIS
+   Identidade visual Focus
+============================================ */
+
+/* ============================================
+   1. FONTES
+============================================ */
+
+@font-face {
+  font-family: "Aileron";
+  src: url("../assets/fonts/aileron/Aileron-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aileron";
+  src: url("../assets/fonts/aileron/Aileron-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Clear Sans";
+  src: url("../assets/fonts/clear-sans/ClearSans-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Clear Sans";
+  src: url("../assets/fonts/clear-sans/ClearSans-Bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================
+   2. VARIÁVEIS GLOBAIS
+============================================ */
+
+:root {
+  /* Cores principais Focus */
+  --cor-primaria: #f6a52d;
+  --cor-primaria-hover: #d58a1f;
+  --cor-primaria-light: #fff3dc;
+
+  --cor-secundaria: #d58a1f;
+  --cor-secundaria-hover: #b87513;
+  --cor-secundaria-light: #fff0d5;
+
+  /* Cor de destaque */
+  --cor-destaque: #fbe23e;
+  --cor-destaque-light: #fffbe0;
+
+  /* Cores de apoio */
+  --cor-apoio-roxo: #8b5fa4;
+  --cor-apoio-verde: #2f993d;
+  --cor-apoio-amarelo: #fbe23e;
+  --cor-apoio-laranja: #f6a52d;
+  --cor-apoio-vermelho: #e53324;
+  --cor-apoio-rosa: #e64c94;
+  --cor-apoio-magenta: #b41252;
+
+  /* Cores de texto */
+  --cor-texto: #292929;
+  --cor-texto-secundario: #626262;
+  --cor-texto-claro: #929292;
+
+  /* Fundos */
+  --cor-fundo: #f7f7f7;
+  --cor-fundo-secundario: #f1f1f1;
+  --cor-branco: #ffffff;
+
+  /* Bordas */
+  --cor-borda: #e5e5e5;
+  --cor-borda-forte: #d0d0d0;
+
+  /* Estados */
+  --cor-sucesso: #16835d;
+  --cor-erro: #c43d48;
+  --cor-alerta: #b7791f;
+
+  /* Tipografia */
+  --fonte-titulos: "Aileron", "Segoe UI", Arial, sans-serif;
+  --fonte-principal: "Clear Sans", "Segoe UI", Arial, sans-serif;
+
+  /* Layout */
+  --largura-sidebar: 260px;
+  --altura-header: 72px;
+
+  /* Bordas arredondadas */
+  --raio-pequeno: 6px;
+  --raio-medio: 10px;
+  --raio-grande: 14px;
+
+  /* Sombras */
+  --sombra-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --sombra-card-hover: 0 4px 14px rgba(0, 0, 0, 0.1);
+
+  /* Transições */
+  --transicao-rapida: 0.2s ease;
+}
+
+/* ============================================
+   3. RESET GLOBAL
+============================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--fonte-principal);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background-color: var(--cor-fundo);
+}
+
+/* ============================================
+   4. TIPOGRAFIA
+============================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--fonte-titulos);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--cor-texto);
+}
+
+p,
+span,
+label,
+input,
+textarea,
+select,
+button {
+  font-family: var(--fonte-principal);
+}
+
+button {
+  cursor: pointer;
+}
+
+/* ============================================
+   5. ELEMENTOS GERAIS
+============================================ */
+
+a {
+  color: var(--cor-secundaria);
+  text-decoration: none;
+  transition: color var(--transicao-rapida);
+}
+
+a:hover {
+  color: var(--cor-secundaria-hover);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+input,
+textarea,
+select,
+button {
+  font-size: inherit;
+}
+
+input,
+textarea,
+select {
+  color: var(--cor-texto);
+}
+
+/* ============================================
+   6. UTILITÁRIOS
+============================================ */
+
+.texto-primario {
+  color: var(--cor-primaria);
+}
+
+.texto-secundario {
+  color: var(--cor-texto-secundario);
+}
+
+.texto-sucesso {
+  color: var(--cor-sucesso);
+}
+
+.texto-erro {
+  color: var(--cor-erro);
+}
+
+.texto-alerta {
+  color: var(--cor-alerta);
+}
+
+.fundo-primario {
+  background-color: var(--cor-primaria);
+}
+
+.fundo-secundario {
+  background-color: var(--cor-secundaria-light);
+}

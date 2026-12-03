@@ -1,0 +1,542 @@
+/* ============================================
+   LEADFLOW - TELA DE LOGIN
+   Identidade visual Focus
+   Fundo geométrico inspirado na marca
+============================================ */
+
+/* ============================================
+   1. ESTRUTURA PRINCIPAL
+============================================ */
+
+.pagina-login {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 30px 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #fffbed;
+  font-family: var(--fonte-principal, Arial, sans-serif);
+}
+
+.pagina-login *,
+.pagina-login *::before,
+.pagina-login *::after {
+  box-sizing: border-box;
+}
+
+/* ============================================
+   2. FUNDO GEOMÉTRICO
+============================================ */
+
+.login-fundo-geometrico {
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ============================================
+   3. CENTRALIZAÇÃO
+============================================ */
+
+.login-container {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+
+  min-height: calc(100vh - 60px);
+  min-height: calc(100dvh - 60px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================
+   4. PAINEL PRINCIPAL
+============================================ */
+
+.login-painel {
+  width: 100%;
+  max-width: 970px;
+  min-height: 0;
+
+  padding: 42px 70px 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #ffffff;
+
+  border: none;
+  border-left: 6px solid #e9a52f;
+  border-radius: 17px;
+
+  box-shadow: 0 12px 35px rgba(75, 55, 15, 0.12);
+}
+
+/* ============================================
+   5. CONTEÚDO INTERNO
+============================================ */
+
+.login-conteudo {
+  width: 100%;
+  max-width: 650px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ============================================
+   6. LOGO FOCUS
+============================================ */
+
+.login-marca {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  margin-bottom: 23px;
+}
+
+.login-logo-focus {
+  display: block;
+
+  width: 175px;
+  max-width: 100%;
+  height: auto;
+
+  object-fit: contain;
+
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* ============================================
+   7. IDENTIFICAÇÃO DO PRODUTO
+============================================ */
+
+.login-produto {
+  width: 100%;
+
+  margin: 0 0 2px;
+
+  text-align: left;
+}
+
+.login-produto span {
+  color: #242424;
+
+  font-family: var(--fonte-titulos, Arial, sans-serif);
+  font-size: 32px;
+  font-weight: 700;
+
+  letter-spacing: -0.7px;
+}
+
+/* ============================================
+   8. TÍTULO E DESCRIÇÃO
+============================================ */
+
+.login-titulo {
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+/* Mantém o título acessível sem exibi-lo visualmente. */
+
+.login-titulo h1 {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  padding: 0;
+  margin: -1px;
+
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+
+  white-space: nowrap;
+  border: 0;
+}
+
+.login-titulo p {
+  margin: 0;
+
+  color: #858585;
+
+  font-family: var(--fonte-principal, Arial, sans-serif);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ============================================
+   9. FORMULÁRIO
+============================================ */
+
+#formularioLogin {
+  width: 100%;
+}
+
+#formularioLogin .campo-formulario {
+  width: 100%;
+  margin-bottom: 19px;
+}
+
+#formularioLogin label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  color: #292929;
+}
+
+#formularioLogin input {
+  display: block;
+
+  width: 100%;
+  min-height: 49px;
+
+  padding: 12px 14px;
+
+  border: 1px solid #dedede;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+  color: #252525;
+
+  font-family: var(--fonte-principal, Arial, sans-serif);
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#formularioLogin input::placeholder {
+  color: #a0a0a0;
+}
+
+#formularioLogin input:focus {
+  border-color: #e9a52f;
+  box-shadow: 0 0 0 3px rgba(233, 165, 47, 0.13);
+}
+
+/* ============================================
+   10. CAMPO DE SENHA
+============================================ */
+
+.campo-senha {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+}
+
+.campo-senha input {
+  padding-right: 95px !important;
+}
+
+.botao-mostrar-senha {
+  position: absolute;
+  right: 10px;
+
+  padding: 8px 10px;
+
+  border: none;
+  background: transparent;
+
+  color: #a77c29;
+
+  font-family: var(--fonte-principal, Arial, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.botao-mostrar-senha:hover {
+  color: #754600;
+}
+
+/* ============================================
+   11. BOTÃO DE LOGIN
+============================================ */
+
+.botao-login {
+  display: block;
+
+  width: 100%;
+  min-height: 51px;
+
+  margin-top: 3px;
+  padding: 13px 20px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: linear-gradient(100deg, #f3e735 0%, #f6c52e 55%, #f3a52c 100%);
+
+  color: #28220c;
+
+  font-family: var(--fonte-principal, Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.botao-login:hover {
+  filter: brightness(0.96);
+}
+
+.botao-login:active {
+  transform: scale(0.99);
+}
+
+.botao-login:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   12. MENSAGENS
+============================================ */
+
+#formularioLogin .mensagem-erro,
+#formularioLogin .mensagem-sucesso {
+  width: 100%;
+
+  margin-top: 10px;
+  padding: 12px 14px;
+
+  border-radius: 7px;
+
+  font-family: var(--fonte-principal, Arial, sans-serif);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#formularioLogin .mensagem-erro {
+  background-color: #fcedf0;
+  color: #c43d48;
+  border: 1px solid #f2c5ca;
+}
+
+#formularioLogin .mensagem-sucesso {
+  background-color: #e8f5ef;
+  color: #16835d;
+  border: 1px solid #b8e5d0;
+}
+
+/* ============================================
+   13. RODAPÉ
+============================================ */
+
+.login-rodape {
+  width: 100%;
+
+  margin-top: 17px;
+
+  color: #929292;
+
+  font-family: var(--fonte-principal, Arial, sans-serif);
+  font-size: 11px;
+  line-height: 1.5;
+
+  text-align: center;
+}
+
+.login-rodape p {
+  margin: 0;
+}
+
+/* ============================================
+   14. ELEMENTOS OCULTOS
+============================================ */
+
+.pagina-login [hidden] {
+  display: none !important;
+}
+
+/* ============================================
+   15. ACESSIBILIDADE
+============================================ */
+
+.botao-mostrar-senha:focus-visible,
+.botao-login:focus-visible {
+  outline: 3px solid #d69a24;
+  outline-offset: 4px;
+}
+
+/* ============================================
+   16. RESPONSIVIDADE - TELAS MÉDIAS
+============================================ */
+
+@media (max-width: 900px) {
+  .pagina-login {
+    padding: 20px 16px;
+  }
+
+  .login-container {
+    min-height: calc(100vh - 40px);
+    min-height: calc(100dvh - 40px);
+  }
+
+  .login-painel {
+    max-width: 720px;
+    padding: 38px 45px;
+  }
+
+  .login-conteudo {
+    max-width: 570px;
+  }
+
+  .login-logo-focus {
+    width: 165px;
+  }
+}
+
+/* ============================================
+   17. RESPONSIVIDADE - CELULARES
+============================================ */
+
+@media (max-width: 600px) {
+  .pagina-login {
+    padding: 18px 14px;
+  }
+
+  .login-container {
+    min-height: calc(100dvh - 36px);
+  }
+
+  .login-painel {
+    max-width: 430px;
+
+    padding: 34px 25px 29px;
+
+    border-left-width: 5px;
+  }
+
+  .login-conteudo {
+    max-width: 100%;
+  }
+
+  .login-logo-focus {
+    width: 155px;
+  }
+
+  .login-produto span {
+    font-size: 29px;
+  }
+
+  .login-titulo {
+    margin-bottom: 20px;
+  }
+
+  .login-fundo-geometrico {
+    opacity: 0.7;
+  }
+
+  .login-rodape {
+    font-size: 11px;
+  }
+}
+
+/* ============================================
+   18. CELULARES PEQUENOS
+============================================ */
+
+@media (max-width: 380px) {
+  .login-painel {
+    padding: 29px 19px 25px;
+  }
+
+  .login-logo-focus {
+    width: 140px;
+  }
+
+  .login-produto span {
+    font-size: 26px;
+  }
+}
+
+/* ============================================
+   19. TELAS COM POUCA ALTURA
+============================================ */
+
+@media (max-height: 650px) and (min-width: 601px) {
+  .pagina-login {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .login-container {
+    min-height: calc(100dvh - 24px);
+  }
+
+  .login-painel {
+    padding-top: 24px;
+    padding-bottom: 22px;
+  }
+
+  .login-marca {
+    margin-bottom: 13px;
+  }
+
+  .login-logo-focus {
+    width: 145px;
+  }
+
+  .login-titulo {
+    margin-bottom: 14px;
+  }
+
+  #formularioLogin .campo-formulario {
+    margin-bottom: 12px;
+  }
+
+  #formularioLogin input {
+    min-height: 43px;
+  }
+
+  .botao-login {
+    min-height: 44px;
+  }
+
+  .login-rodape {
+    margin-top: 11px;
+  }
+}
