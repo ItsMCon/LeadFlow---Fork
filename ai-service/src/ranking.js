@@ -4,7 +4,7 @@ const { RANKING_PROMPT } = require("./prompts");
 const { ErroRequisicao } = require("./erros");
 
 const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 const TEMPO_LIMITE = 60000;
 

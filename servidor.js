@@ -1,25 +1,65 @@
+require("dotenv").config();
 const express = require("express");
 const { PrismaClient } = require("@prisma/client");
 const { randomUUID } = require("crypto");
 const { validarLead } = require("./validador_lead");
+const {
+  prepararDadosParaIA,
+  salvarAnaliseIA,
+  registrarErroIA,
+} = require("./servico_ia");
+const { executarScraping } = require("./webscraping/dist/scraper");
+const { gerarRanking } = require("./ai-service/src/ranking");
 
 const app = express();
 const prisma = new PrismaClient();
 
 app.use(express.json());
 
-// rota de entrada de leads do site - definido pelo contrato
+const DOMINIOS_PESSOAIS = new Set([
+  "gmail.com",
+  "hotmail.com",
+  "outlook.com",
+  "yahoo.com",
+  "yahoo.com.br",
+  "icloud.com",
+  "live.com",
+  "bol.com.br",
+  "uol.com.br",
+]);
 
+async function tentarScrapingPorEmail(email) {
+  const dominio = email?.split("@")[1]?.trim().toLowerCase();
+  if (!dominio || DOMINIOS_PESSOAIS.has(dominio)) {
+    return null;
+  }
+
+  // Tenta primeiro sem www e, se redirecionar/falhar, tenta com www
+  const urlsTentativa = dominio.startsWith("www.")
+    ? [`https://${dominio}`]
+    : [`https://${dominio}`, `https://www.${dominio}`];
+
+  for (const url of urlsTentativa) {
+    try {
+      const resultado = await executarScraping(url);
+      if (resultado) return resultado;
+    } catch (err) {
+      // Ignora falha individual e tenta a próxima variação ou segue sem scraping
+    }
+  }
+
+  return null;
+}
+
+// Rota de entrada de leads do site - definido pelo contrato
 app.post("/api/webhooks/leads", async (req, res) => {
   try {
-    // garante que o Content-Type seja application/json
     if (!req.is("application/json")) {
       return res.status(415).json({
         erro: "Content-Type inválido. Utilize application/json.",
       });
     }
 
-    // extrai os 6 campos definidos no contrato mínimo
     const {
       nome_completo,
       empresa,
@@ -49,10 +89,8 @@ app.post("/api/webhooks/leads", async (req, res) => {
       cadastradoPor: null,
     };
 
-    // validação dos dados
     const leadValidado = validarLead(dadosRecebidos);
 
-    // verifica se já existe lead com o mesmo e-mail ou WhatsApp
     const condicoesBusca = [];
     if (leadValidado.email) condicoesBusca.push({ email: leadValidado.email });
     if (leadValidado.whatsapp) condicoesBusca.push({ whatsapp: leadValidado.whatsapp });
@@ -68,18 +106,58 @@ app.post("/api/webhooks/leads", async (req, res) => {
       });
     }
 
-    // gera o uuid pra cada um deles e salva no banco
-    
-    const novoLead = await prisma.lead.create({
+    // 1. Salva o lead imediatamente no MySQL
+    let leadAtualizado = await prisma.lead.create({
       data: {
         id: randomUUID(),
         ...leadValidado,
       },
     });
 
+    // 2. Enriquecimento via Web Scraping (somente e-mail corporativo)
+    const dadosScraping = await tentarScrapingPorEmail(leadAtualizado.email);
+
+    if (
+  dadosScraping &&
+  dadosScraping.segmento &&
+  dadosScraping.segmento !== "Não identificado"
+) {
+  leadAtualizado = await prisma.lead.update({
+    where: { id: leadAtualizado.id },
+    data: { nicho: dadosScraping.segmento },
+  });
+}
+
+    // 3. Filtro LGPD + Qualificação por IA + Persistência resiliente
+    try {
+      const oportunidadeFiltrada = prepararDadosParaIA(
+        leadAtualizado,
+        dadosScraping
+      );
+      const respostaIA = await gerarRanking([oportunidadeFiltrada]);
+      const itemRanking = Array.isArray(respostaIA)
+        ? respostaIA[0]
+        : respostaIA?.ranking?.[0];
+
+      if (itemRanking && typeof itemRanking.pontuacao === "number") {
+        await salvarAnaliseIA(prisma, leadAtualizado.id, itemRanking);
+      } else {
+        await registrarErroIA(prisma, leadAtualizado.id);
+      }
+    } catch (erroIA) {
+      console.error("Falha ao processar lead na IA:", erroIA.message);
+      await registrarErroIA(prisma, leadAtualizado.id);
+    }
+
+    // 4. Retorna o lead já com o nicho e a análise da IA anexados
+    const leadCompleto = await prisma.lead.findUnique({
+      where: { id: leadAtualizado.id },
+      include: { analises: true },
+    });
+
     return res.status(201).json({
-      mensagem: "Lead recebido e salvo com sucesso!",
-      lead: novoLead,
+      mensagem: "Lead recebido e processado com sucesso!",
+      lead: leadCompleto,
     });
   } catch (erro) {
     if (
@@ -97,15 +175,19 @@ app.post("/api/webhooks/leads", async (req, res) => {
 });
 
 app.get("/api/leads", async (req, res) => {
-  const leads = await prisma.lead.findMany({
-    orderBy: { criadoEm: "desc" },
-    include:{ia: true},
-  });
-  return res.json(leads);
+  try {
+    const leads = await prisma.lead.findMany({
+      orderBy: { criadoEm: "desc" },
+      include: { analises: true },
+    });
+    return res.json(leads);
+  } catch (erro) {
+    console.error("Erro ao listar leads:", erro);
+    return res.status(500).json({ erro: "Erro interno ao listar leads." });
+  }
 });
 
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`Servidor do leadflow rodando em http://localhost:${PORT}`);
-  // pra acessar, coloca o linkdecima/api/leads 
 });
