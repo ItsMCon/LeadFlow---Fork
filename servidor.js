@@ -12,6 +12,8 @@ const { executarScraping } = require("./webscraping/dist/scraper");
 const { gerarRanking } = require("./ai-service/src/ranking");
 
 const app = express();
+const cors = require("cors");
+app.use(cors());
 const prisma = new PrismaClient();
 
 app.use(express.json());
@@ -106,7 +108,6 @@ app.post("/api/webhooks/leads", async (req, res) => {
       });
     }
 
-    // 1. Salva o lead imediatamente no MySQL
     let leadAtualizado = await prisma.lead.create({
       data: {
         id: randomUUID(),
@@ -114,7 +115,6 @@ app.post("/api/webhooks/leads", async (req, res) => {
       },
     });
 
-    // 2. Enriquecimento via Web Scraping (somente e-mail corporativo)
     const dadosScraping = await tentarScrapingPorEmail(leadAtualizado.email);
 
     if (
@@ -127,8 +127,6 @@ app.post("/api/webhooks/leads", async (req, res) => {
     data: { nicho: dadosScraping.segmento },
   });
 }
-
-    // 3. Filtro LGPD + Qualificação por IA + Persistência resiliente
     try {
       const oportunidadeFiltrada = prepararDadosParaIA(
         leadAtualizado,
@@ -149,7 +147,6 @@ app.post("/api/webhooks/leads", async (req, res) => {
       await registrarErroIA(prisma, leadAtualizado.id);
     }
 
-    // 4. Retorna o lead já com o nicho e a análise da IA anexados
     const leadCompleto = await prisma.lead.findUnique({
       where: { id: leadAtualizado.id },
       include: { analises: true },
@@ -186,6 +183,40 @@ app.get("/api/leads", async (req, res) => {
     return res.status(500).json({ erro: "Erro interno ao listar leads." });
   }
 });
+
+app.patch("/api/leads/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { situacao, responsavelSdr, nicho, nomeEmpresa, descricao } = req.body;
+
+    const leadExiste = await prisma.lead.findUnique({ where: { id } });
+    if (!leadExiste) {
+      return res.status(404).json({ erro: "Lead não encontrado." });
+    }
+
+    const dadosAtualizacao = {};
+    if (situacao !== undefined) dadosAtualizacao.situacao = situacao;
+    if (responsavelSdr !== undefined) dadosAtualizacao.responsavelSdr = responsavelSdr;
+    if (nicho !== undefined) dadosAtualizacao.nicho = nicho;
+    if (nomeEmpresa !== undefined) dadosAtualizacao.nomeEmpresa = nomeEmpresa;
+    if (descricao !== undefined) dadosAtualizacao.descricao = descricao;
+
+    const leadAtualizado = await prisma.lead.update({
+      where: { id },
+      data: dadosAtualizacao,
+      include: { analises: true },
+    });
+
+    return res.json({
+      mensagem: "Lead atualizado com sucesso!",
+      lead: leadAtualizado,
+    });
+  } catch (erro) {
+    console.error("Erro ao atualizar lead:", erro);
+    return res.status(500).json({ erro: "Erro interno ao atualizar lead." });
+  }
+});
+
 
 const PORT = 3000;
 app.listen(PORT, () => {
