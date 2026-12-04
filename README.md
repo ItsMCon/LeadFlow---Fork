@@ -13,7 +13,7 @@ O **LeadFlow** centraliza a entrada de oportunidades comerciais (via formulário
 ## Tecnologias Utilizadas
 
 * **Backend:** Node.js, Express
-* **Banco de Dados e ORM:** MySQL, Prisma ORM
+* **Banco de Dados e ORM:** MySQL, Prisma 
 * **Inteligência Artificial:** Google Gemini API (`@google/generative-ai`)
 * **Enriquecimento de Dados:** Módulo próprio de Web Scraping baseado em domínio corporativo
 * **Frontend:** HTML5, CSS3, JavaScript (Vanilla JS modularizado)
@@ -102,15 +102,15 @@ O banco relacional MySQL é gerenciado via Prisma e dividido em quatro entidades
 ## Como Executar o Projeto Localmente
 
 ### 1. Pré-requisitos
-* **Node.js** (v18 ou superior)
-* **MySQL** em execução local
-* Chave de API do **Google Gemini**
+* **Node.js** 
+* **MySQL** localmente
+* Chave da API do **Google Gemini**, que deixei disponivel aí em cima 
 
 ### 2. Instalação
 Clone o repositório e instale as dependências na raiz do projeto:
 
 ```bash
-git clone <url-do-repositorio>
+git clone este repositório
 cd leadflow-prisma
 npm install
 ```
@@ -119,8 +119,8 @@ npm install
 Crie um arquivo `.env` na raiz do projeto com as credenciais do seu banco MySQL e da API do Gemini:
 
 ```env
-DATABASE_URL="mysql://usuario:senha@localhost:3306/leadflow"
-GEMINI_API_KEY="sua_chave_api_do_gemini"
+DATABASE_URL="por segurança, off do repositorio"
+GEMINI_API_KEY="por segurança, off do repositorio"
 PORT=3000
 ```
 
@@ -147,4 +147,4 @@ node servidor.js
 ```
 
 Acesse a interface no navegador em:
-`http://localhost:3000/pages/login.html`
+`http://localhost:3000/pages/login.html` ou clica nos arquivos .html que têm na pasta
