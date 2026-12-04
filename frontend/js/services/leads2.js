@@ -1,452 +1,225 @@
-// ============================================
-// LEADFLOW - SERVIÇO DE GERENCIAMENTO DE LEADS
-// ============================================
+//gerenciamentos dos leads
 
-// ============================================
-// CONFIGURAÇÃO DO ARMAZENAMENTO
-// ============================================
+const API_BASE_URL = "http://localhost:3000/api";
+const CHAVE_HISTORICO_LOCAL = "leadflow_historico_contatos";
 
-// true: utiliza localStorage durante o desenvolvimento.
-// false: utiliza a API do backend.
+//detalhes de contato com o lead
 
-const USAR_ARMAZENAMENTO_LOCAL = true;
-
-const CHAVE_LEADS = "leadflow_leads";
-
-// ============================================
-// DADOS FICTÍCIOS INICIAIS
-// ============================================
-
-// Utilizados somente quando ainda não existem
-// leads salvos no localStorage.
-
-const leadsIniciais = [
-  {
-    id: "lead-001",
-    nome: "Carlos Mendes",
-    empresa: "Tech Solutions",
-    email: "carlos@techsolutions.com",
-    telefone: "(21) 99999-1111",
-    segmento: "Tecnologia",
-    prioridade: "Alta",
-    justificativa: "Empresa com alto potencial de contratação.",
-    abordagem: "Apresentar soluções de automação comercial.",
-    status: "Novo",
-    responsavel: "Ana Silva",
-    origem: "Site",
-    descricao: "Interesse em automatizar processos comerciais.",
-    observacoes: "Demonstrou interesse nos serviços.",
-    dataCadastro: "2026-11-01T10:00:00.000Z",
-    dataAtualizacao: "2026-11-01T10:00:00.000Z",
-    historicoContatos: [],
-  },
-  {
-    id: "lead-002",
-    nome: "Mariana Costa",
-    empresa: "Educa Mais",
-    email: "mariana@educamais.com",
-    telefone: "(21) 99999-2222",
-    segmento: "Educação",
-    prioridade: "Média",
-    justificativa: "Possui potencial de crescimento.",
-    abordagem: "Investigar necessidades de automação.",
-    status: "Em contato",
-    responsavel: "Pedro Santos",
-    origem: "Indicação",
-    descricao: "Busca melhorar os processos internos da empresa.",
-    observacoes: "Aguardando retorno da empresa.",
-    dataCadastro: "2026-11-02T10:00:00.000Z",
-    dataAtualizacao: "2026-11-02T10:00:00.000Z",
-    historicoContatos: [],
-  },
-  {
-    id: "lead-003",
-    nome: "Roberto Lima",
-    empresa: "Health Corp",
-    email: "roberto@healthcorp.com",
-    telefone: "(21) 99999-3333",
-    segmento: "Saúde",
-    prioridade: "Baixa",
-    justificativa: "Potencial de contratação ainda não identificado.",
-    abordagem: "Realizar contato inicial para identificar necessidades.",
-    status: "Convertido",
-    responsavel: "Ana Silva",
-    origem: "Prospecção",
-    descricao: "Interesse em conhecer as soluções disponíveis.",
-    observacoes: "Contrato concluído.",
-    dataCadastro: "2026-11-03T10:00:00.000Z",
-    dataAtualizacao: "2026-11-03T10:00:00.000Z",
-    historicoContatos: [],
-  },
-];
-
-// ============================================
-// FUNÇÕES AUXILIARES DO ARMAZENAMENTO
-// ============================================
-
-function obterLeadsArmazenados() {
-  const dadosSalvos = localStorage.getItem(CHAVE_LEADS);
-
-  // Inicializa os dados fictícios na primeira utilização.
-  if (dadosSalvos === null) {
-    salvarLeadsArmazenados(leadsIniciais);
-
-    return [...leadsIniciais];
+function obterHistoricoLocal(leadId) {
+  try {
+    const mapa = JSON.parse(localStorage.getItem(CHAVE_HISTORICO_LOCAL) || "{}");
+    return Array.isArray(mapa[leadId]) ? mapa[leadId] : [];
+  } catch {
+    return [];
   }
+}
 
-  const leads = JSON.parse(dadosSalvos);
-
-  if (!Array.isArray(leads)) {
-    throw new Error("Os dados armazenados dos leads são inválidos.");
-  }
-
-  // Garante que leads antigos tenham um histórico de contatos.
-  // Nenhum outro dado do lead é removido ou substituído.
-
-  let houveAtualizacao = false;
-
-  leads.forEach((lead) => {
-    if (!Array.isArray(lead.historicoContatos)) {
-      lead.historicoContatos = [];
-      houveAtualizacao = true;
+function salvarTentativaLocal(leadId, tentativa) {
+  try {
+    const mapa = JSON.parse(localStorage.getItem(CHAVE_HISTORICO_LOCAL) || "{}");
+    if (!Array.isArray(mapa[leadId])) {
+      mapa[leadId] = [];
     }
+    mapa[leadId].push(tentativa);
+    localStorage.setItem(CHAVE_HISTORICO_LOCAL, JSON.stringify(mapa));
+  } catch {
+    // ignora a falha
+  }
+}
+
+// converter os arquivos do prisma pro front
+
+function formatarPrioridadeBanco(prioridade) {
+  if (!prioridade) return "Média";
+  if (prioridade === "Media") return "Média";
+  return prioridade;
+}
+
+function adaptarLeadParaFrontend(leadBanco) {
+  if (!leadBanco) return null;
+
+  const analise =
+    Array.isArray(leadBanco.analises) && leadBanco.analises.length > 0
+      ? leadBanco.analises[leadBanco.analises.length - 1]
+      : null;
+
+  const historicoSalvo = obterHistoricoLocal(leadBanco.id);
+
+  return {
+    id: leadBanco.id,
+    nome: leadBanco.nomePessoa || "",
+    empresa: leadBanco.nomeEmpresa || "",
+    email: leadBanco.email || "",
+    telefone: leadBanco.whatsapp || "",
+    segmento: leadBanco.nicho || "Não identificado",
+    prioridade: formatarPrioridadeBanco(analise?.prioridade),
+    justificativa:
+      analise?.justificativa || "Aguardando classificação da IA.",
+    abordagem:
+      analise?.abordagem || "Aguardando sugestão de abordagem.",
+    status: leadBanco.situacao || "Novo",
+    responsavel:
+      leadBanco.responsavel?.nome || leadBanco.responsavelSdr || "",
+    origem: leadBanco.origem === "SDR" ? "SDR" : "Site",
+    descricao: leadBanco.descricao || "",
+    observacoes: leadBanco.descricao || "",
+    dataCadastro: leadBanco.criadoEm,
+    dataAtualizacao: leadBanco.atualizadoEm,
+    historicoContatos: historicoSalvo,
+  };
+}
+
+async function requisitarAPI(caminho, opcoes = {}) {
+  const resposta = await fetch(`${API_BASE_URL}${caminho}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(opcoes.headers || {}),
+    },
+    ...opcoes,
   });
 
-  if (houveAtualizacao) {
-    salvarLeadsArmazenados(leads);
+  const dados = await resposta.json().catch(() => ({}));
+
+  if (!resposta.ok) {
+    throw new Error(dados.erro || `Erro HTTP ${resposta.status}`);
   }
 
-  return leads;
+  return dados;
 }
 
-function salvarLeadsArmazenados(leads) {
-  localStorage.setItem(CHAVE_LEADS, JSON.stringify(leads));
-}
-
-function gerarIdLead() {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-
-  return `lead-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function obterDataAtual() {
-  return new Date().toISOString();
-}
-
-// ============================================
-// BUSCAR TODOS OS LEADS
-// ============================================
+//buscar todos os leads
 
 async function buscarTodosOsLeads() {
-  try {
-    if (USAR_ARMAZENAMENTO_LOCAL) {
-      return obterLeadsArmazenados();
-    }
-
-    const resposta = await buscarAPI("/leads");
-
-    return resposta?.leads ?? resposta;
-  } catch (erro) {
-    console.error("Erro ao buscar leads:", erro);
-
-    throw erro;
-  }
+  const lista = await requisitarAPI("/leads");
+  return Array.isArray(lista) ? lista.map(adaptarLeadParaFrontend) : [];
 }
-
-// ============================================
-// COMPATIBILIDADE COM A LISTAGEM
-// ============================================
 
 async function buscarLeads() {
   return await buscarTodosOsLeads();
 }
 
-// ============================================
-// BUSCAR UM LEAD PELO ID
-// ============================================
+//buscar lead pelo ID
 
 async function buscarLeadPorId(id) {
-  try {
-    if (USAR_ARMAZENAMENTO_LOCAL) {
-      const leads = obterLeadsArmazenados();
-
-      return leads.find((lead) => lead.id === id) || null;
-    }
-
-    const resposta = await buscarAPI(`/leads/${encodeURIComponent(id)}`);
-
-    return resposta?.lead ?? resposta;
-  } catch (erro) {
-    console.error("Erro ao buscar lead:", erro);
-
-    throw erro;
-  }
+  const lead = await requisitarAPI(`/leads/${encodeURIComponent(id)}`);
+  return adaptarLeadParaFrontend(lead);
 }
 
-// ============================================
-// CADASTRAR UM NOVO LEAD
-// ============================================
+//cadastrar um novo lead
 
 async function cadastrarLead(dados) {
-  try {
-    if (USAR_ARMAZENAMENTO_LOCAL) {
-      const leads = obterLeadsArmazenados();
+  const descricaoCompleta = dados.observacoes
+    ? `${dados.descricao}\nObservações: ${dados.observacoes}`
+    : dados.descricao;
 
-      const dataAtual = obterDataAtual();
+  const payloadWebhook = {
+    nome_completo: dados.nome,
+    empresa: dados.empresa,
+    email: dados.email,
+    whatsapp: String(dados.telefone || "").replace(/\D/g, ""),
+    descricao: descricaoCompleta,
+    solucao_interesse: dados.segmento || "Automação",
+    segmento: dados.segmento,
+    origem: dados.origem,
+    responsavel: dados.responsavel,
+  };
 
-      const novoLead = {
-        ...dados,
-        id: gerarIdLead(),
-        prioridade: "Média",
-        justificativa: "Aguardando classificação da IA.",
-        abordagem: "Aguardando sugestão de abordagem.",
-        status: "Novo",
-        dataCadastro: dataAtual,
-        dataAtualizacao: dataAtual,
-        historicoContatos: [],
-      };
+  const resposta = await requisitarAPI("/webhooks/leads", {
+    method: "POST",
+    body: JSON.stringify(payloadWebhook),
+  });
 
-      leads.push(novoLead);
-
-      salvarLeadsArmazenados(leads);
-
-      return novoLead;
-    }
-
-    const resposta = await enviarAPI("/leads", dados);
-
-    return resposta;
-  } catch (erro) {
-    console.error("Erro ao cadastrar lead:", erro);
-
-    throw erro;
-  }
+  return adaptarLeadParaFrontend(resposta.lead);
 }
 
-// ============================================
-// EDITAR UM LEAD EXISTENTE
-// ============================================
+//editar um lead
 
 async function editarLead(id, dados) {
-  try {
-    if (USAR_ARMAZENAMENTO_LOCAL) {
-      const leads = obterLeadsArmazenados();
+  const resposta = await requisitarAPI(`/leads/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(dados),
+  });
 
-      const indice = leads.findIndex((lead) => lead.id === id);
-
-      if (indice === -1) {
-        throw new Error("Lead não encontrado para edição.");
-      }
-
-      const leadAtualizado = {
-        ...leads[indice],
-        ...dados,
-
-        // Preserva o identificador original.
-        id: leads[indice].id,
-
-        // Preserva a data de cadastro.
-        dataCadastro: leads[indice].dataCadastro,
-
-        // Preserva o histórico de contatos.
-        historicoContatos: leads[indice].historicoContatos,
-
-        // Atualiza a data da última modificação.
-        dataAtualizacao: obterDataAtual(),
-      };
-
-      leads[indice] = leadAtualizado;
-
-      salvarLeadsArmazenados(leads);
-
-      return leadAtualizado;
-    }
-
-    const resposta = await atualizarAPI(
-      `/leads/${encodeURIComponent(id)}`,
-      dados,
-    );
-
-    return resposta;
-  } catch (erro) {
-    console.error("Erro ao editar lead:", erro);
-
-    throw erro;
-  }
+  return adaptarLeadParaFrontend(resposta.lead);
 }
 
-// ============================================
-// ATUALIZAR O STATUS DE UM LEAD
-// ============================================
+//atualizar status de um lead
 
 async function atualizarStatusLead(id, novoStatus) {
-  try {
-    if (USAR_ARMAZENAMENTO_LOCAL) {
-      const leads = obterLeadsArmazenados();
+  const resposta = await requisitarAPI(`/leads/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status: novoStatus }),
+  });
 
-      const indice = leads.findIndex((lead) => lead.id === id);
-
-      if (indice === -1) {
-        throw new Error("Lead não encontrado.");
-      }
-
-      leads[indice].status = novoStatus;
-      leads[indice].dataAtualizacao = obterDataAtual();
-
-      salvarLeadsArmazenados(leads);
-
-      return leads[indice];
-    }
-
-    const resposta = await atualizarAPI(
-      `/leads/${encodeURIComponent(id)}/status`,
-      {
-        status: novoStatus,
-      },
-    );
-
-    return resposta;
-  } catch (erro) {
-    console.error("Erro ao atualizar status do lead:", erro);
-
-    throw erro;
-  }
+  return adaptarLeadParaFrontend(resposta.lead);
 }
 
-// ============================================
-// ATUALIZAR O RESPONSÁVEL PELO LEAD
-// ============================================
+//atualizar responsável pelo lead
 
 async function atualizarResponsavelLead(id, novoResponsavel) {
-  try {
-    if (USAR_ARMAZENAMENTO_LOCAL) {
-      const leads = obterLeadsArmazenados();
+  const resposta = await requisitarAPI(`/leads/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ responsavel: novoResponsavel }),
+  });
 
-      const indice = leads.findIndex((lead) => lead.id === id);
-
-      if (indice === -1) {
-        throw new Error("Lead não encontrado.");
-      }
-
-      leads[indice].responsavel = novoResponsavel;
-      leads[indice].dataAtualizacao = obterDataAtual();
-
-      salvarLeadsArmazenados(leads);
-
-      return leads[indice];
-    }
-
-    const resposta = await atualizarAPI(
-      `/leads/${encodeURIComponent(id)}/responsible`,
-      {
-        responsavel: novoResponsavel,
-      },
-    );
-
-    return resposta;
-  } catch (erro) {
-    console.error("Erro ao atualizar responsável:", erro);
-
-    throw erro;
-  }
+  return adaptarLeadParaFrontend(resposta.lead);
 }
 
-// ============================================
-// REGISTRAR TENTATIVA DE CONTATO
-// ============================================
+// registrar tentativa de contato
+
 
 async function registrarTentativaContato(id, dados) {
-  try {
-    // Valida os campos obrigatórios.
-
-    if (!dados?.canal || !dados?.resultado) {
-      throw new Error("Informe o canal e o resultado da tentativa de contato.");
-    }
-
-    if (USAR_ARMAZENAMENTO_LOCAL) {
-      const leads = obterLeadsArmazenados();
-
-      const indice = leads.findIndex((lead) => lead.id === id);
-
-      if (indice === -1) {
-        throw new Error("Lead não encontrado.");
-      }
-
-      const lead = leads[indice];
-
-      if (!Array.isArray(lead.historicoContatos)) {
-        lead.historicoContatos = [];
-      }
-
-      const dataAtual = obterDataAtual();
-
-      const tentativa = {
-        id: gerarIdLead(),
-        numero: lead.historicoContatos.length + 1,
-        data: dataAtual,
-        canal: dados.canal,
-        resultado: dados.resultado,
-        observacao: dados.observacao?.trim() || "",
-        responsavel:
-          dados.responsavel?.trim() || lead.responsavel || "Não informado",
-      };
-
-      lead.historicoContatos.push(tentativa);
-
-      lead.dataAtualizacao = dataAtual;
-
-      salvarLeadsArmazenados(leads);
-
-      return tentativa;
-    }
-
-    // Endpoint previsto para a futura integração com o backend.
-    const resposta = await enviarAPI(
-      `/leads/${encodeURIComponent(id)}/contatos`,
-      dados,
-    );
-
-    return resposta;
-  } catch (erro) {
-    console.error("Erro ao registrar tentativa de contato:", erro);
-
-    throw erro;
+  if (!dados?.canal || !dados?.resultado) {
+    throw new Error("Informe o canal e o resultado da tentativa de contato.");
   }
+
+  const tentativa = await requisitarAPI(
+    `/leads/${encodeURIComponent(id)}/contatos`,
+    {
+      method: "POST",
+      body: JSON.stringify(dados),
+    }
+  );
+
+  salvarTentativaLocal(id, tentativa);
+  return tentativa;
 }
 
-// ============================================
-// EXCLUIR UM LEAD
-// ============================================
-
-// Esta função só deve ser utilizada se a API
-// disponibilizar a exclusão de leads.
+//excluir um lead
 
 async function excluirLead(id) {
-  try {
-    if (USAR_ARMAZENAMENTO_LOCAL) {
-      const leads = obterLeadsArmazenados();
-
-      const novosLeads = leads.filter((lead) => lead.id !== id);
-
-      if (novosLeads.length === leads.length) {
-        throw new Error("Lead não encontrado para exclusão.");
-      }
-
-      salvarLeadsArmazenados(novosLeads);
-
-      return {
-        mensagem: "Lead excluído com sucesso.",
-      };
-    }
-
-    const resposta = await deletarAPI(`/leads/${encodeURIComponent(id)}`);
-
-    return resposta;
-  } catch (erro) {
-    console.error("Erro ao excluir lead:", erro);
-
-    throw erro;
+  if (!id) {
+    throw new Error("Identificador do lead não informado.");
   }
+
+  let emailUsuario = "";
+  for (let i = 0; i < localStorage.length; i += 1) {
+    const chave = localStorage.key(i);
+    try {
+      const valor = JSON.parse(localStorage.getItem(chave));
+      if (valor && typeof valor === "object" && valor.email) {
+        emailUsuario = valor.email;
+        break;
+      }
+    } catch (_) {}
+  }
+
+  const resposta = await fetch(
+    `http://localhost:3000/api/leads/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "x-usuario-email": emailUsuario,
+      },
+    },
+  );
+
+  const dados = await resposta.json().catch(() => ({}));
+
+  if (!resposta.ok) {
+    throw new Error(dados.erro || "Não foi possível excluir o lead.");
+  }
+
+  return dados;
 }

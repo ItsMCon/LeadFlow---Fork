@@ -55,56 +55,11 @@ CREATE TABLE operacao (
   FOREIGN KEY (sdr_email) REFERENCES sdr (email) ON DELETE CASCADE,
   FOREIGN KEY (lead_id)   REFERENCES leads (id)  ON DELETE CASCADE
 );
-
--- colocando valores hipotéticos
-INSERT INTO sdr (email, nome, cargo) VALUES
-  ('eduardo.barros@consultoriafocus.com',    'Eduardo Barros',    'SDR'),
-
-  ('mariafernanda.fernandes@consultoriafocus.com',  'Maria Fernanda Fernandes',  'SDR Sênior'),
-
-  ('gabriel.valim@consultoriafocus.com','Gabriel Valim','SDR');
-
-INSERT INTO leads (nome_pessoa, nome_empresa, email, whatsapp, descricao, solucao_interesse, nicho, origem, situacao, responsavel_sdr, cadastrado_por) VALUES
-  ('Luma Campos', 'Empresa Exemplo', 'luma@exemplo.com', '21999990001',
-   'Queremos automatizar o atendimento comercial.', 'Automação de Processos', 'Serviços',
-   'SITE', 'Novo', NULL, NULL),
-
-  ('Luis Felipe', 'Padaria Modelo', 'luis@padariamodelo.com', NULL,
-   'Precisa organizar pedidos e entregas.', 'Automação de Processos', 'Alimentício',
-   'SDR', 'Em contato', 'eduardo.barros@consultoriafocus.com', 'eduardo.barros@consultoriafocus.com'),
-
-  ('Vitto Baroni', 'Clínica Vida', 'vitto@clinicavida.com', '21999990003',
-   'Agendamentos manuais geram muitos erros.', 'Gestão de Atendimento', 'Saúde',
-   'SITE', 'Qualificado', 'gabriel.valim@consultoriafocus.com', NULL);
-
-
-INSERT INTO ia (lead_id, prioridade, justificativa, abordagem, status_ia, data_processamento) VALUES
-  ((SELECT id FROM leads WHERE email = 'luma@exemplo.com'),
-   'Alta', 'Dor operacional clara e prazo mencionado.',
-   'Investigar o fluxo atual e o impacto no tempo da equipe.', 'Processado', '2026-11-14 10:30:00'),
-  ((SELECT id FROM leads WHERE email = 'luis@padariamodelo.com'),
-   'Baixa', 'Necessidade genérica, sem prazo definido.',
-   'Enviar material introdutório e acompanhar.', 'Processado', '2026-11-14 11:00:00'),
-  ((SELECT id FROM leads WHERE email = 'vitto@clinicavida.com'),
-   NULL, NULL, NULL, 'Erro', NULL);
-
-
-INSERT INTO operacao (sdr_email, lead_id, tentativas_contato, ultimo_contato, proximo_contato) VALUES
-  ('eduardo.barros@consultoriafocus.com',
-   (SELECT id FROM leads WHERE email = 'luis@padariamodelo.com'),
-   2, '2026-11-13 15:00:00', '2026-11-17 09:30:00'),
-  ('mariafernanda.fernandes@consultoriafocus.com',
-   (SELECT id FROM leads WHERE email = 'vitto@clinicavida.com'),
-   1, '2026-11-14 16:20:00', '2026-11-18 14:00:00'),
-  ('gabriel.valim@consultoriafocus.com',
-   (SELECT id FROM leads WHERE email = 'luma@exemplo.com'),
-   0, NULL, '2026-11-16 10:00:00');
-
-
--- pra encontrar operações específicas, basta adicionar as condições que queira
--- para fins de visualização, deixaremos apenas os comandos normais para ver todas as tabelas
-
 SELECT * FROM ia;
 SELECT * FROM leads;
 SELECT * FROM operacao;
 SELECT * FROM sdr;
+DELETE FROM operacao;
+DELETE FROM ia;
+DELETE FROM leads;
+DELETE FROM sdr;

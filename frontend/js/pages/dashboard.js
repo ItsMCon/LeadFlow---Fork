@@ -1,10 +1,4 @@
-// ============================================
-// LEADFLOW - DASHBOARD
-// ============================================
-
-// ============================================
-// ELEMENTOS DA PÁGINA
-// ============================================
+//dashboard
 
 const campoPesquisa = document.getElementById("pesquisaLeads");
 const filtroStatus = document.getElementById("filtroStatus");
@@ -26,13 +20,11 @@ const indicadorEmAcompanhamento = document.getElementById(
   "leadsEmAcompanhamento",
 );
 
-// LISTA DE LEADS CARREGADOS
+//lista dos leads
 
 let leadsDashboard = [];
 
-// ============================================
-// NORMALIZAÇÃO DE TEXTO
-// ============================================
+//texto normalizado
 
 function normalizarTexto(valor) {
   return String(valor ?? "")
@@ -41,10 +33,6 @@ function normalizarTexto(valor) {
     .trim()
     .toLowerCase();
 }
-
-// ============================================
-// OBTENÇÃO SEGURA DE DADOS
-// ============================================
 
 function obterValorLead(lead, ...campos) {
   for (const campo of campos) {
@@ -56,9 +44,7 @@ function obterValorLead(lead, ...campos) {
   return "";
 }
 
-// ============================================
-// FORMATAÇÃO DOS DADOS
-// ============================================
+//formatação dos dados
 
 function formatarStatus(status) {
   const statusNormalizado = normalizarTexto(status);
@@ -106,36 +92,34 @@ function formatarOrigem(origem) {
   return origem || "Não informada";
 }
 
-// ============================================
-// ORDENAÇÃO DOS LEADS
-// ============================================
-
-// Enquanto a IA não estiver implementada,
-// a ordem é apenas demonstrativa.
-//
-// A sequência original dos leads será utilizada
-// como referência para o ranking.
+//ordenação por prioridade
 
 function ordenarLeadsPorPrioridade(leads) {
+  const peso = { alta: 1, media: 2, baixa: 3 };
+
   return leads
     .map((lead, indiceOriginal) => ({
       lead,
       indiceOriginal,
+      ordem: peso[normalizarTexto(obterValorLead(lead, "prioridade"))] ?? 4,
     }))
     .sort((a, b) => {
+      if (a.ordem !== b.ordem) return a.ordem - b.ordem;
       return a.indiceOriginal - b.indiceOriginal;
     });
 }
 
-// ============================================
-// ATUALIZAR INDICADORES
-// ============================================
+//atualizar indicadores
 
 function atualizarIndicadoresDashboard(leads) {
   const total = leads.length;
 
   const novos = leads.filter((lead) => {
     return normalizarTexto(obterValorLead(lead, "status")) === "novo";
+  }).length;
+
+  const altaPrioridade = leads.filter((lead) => {
+    return normalizarTexto(obterValorLead(lead, "prioridade")) === "alta";
   }).length;
 
   const emAcompanhamento = leads.filter((lead) => {
@@ -151,11 +135,7 @@ function atualizarIndicadoresDashboard(leads) {
 
   indicadorTotalLeads.textContent = total;
   indicadorNovosLeads.textContent = novos;
-
-  // Exibe quantos leads existem no ranking,
-  // em vez de contar leads de alta prioridade.
-  indicadorAltaPrioridade.textContent = total;
-
+  indicadorAltaPrioridade.textContent = altaPrioridade;
   indicadorEmAcompanhamento.textContent = emAcompanhamento;
 }
 
@@ -166,9 +146,7 @@ function zerarIndicadoresDashboard() {
   indicadorEmAcompanhamento.textContent = "0";
 }
 
-// ============================================
-// PREENCHER FILTRO DE RESPONSÁVEIS
-// ============================================
+//preencher filtro de responsáveis
 
 function preencherFiltroResponsaveis(leads) {
   if (!filtroResponsavel) return;
@@ -207,10 +185,6 @@ function preencherFiltroResponsaveis(leads) {
   }
 }
 
-// ============================================
-// CRIAR CÉLULA DA TABELA
-// ============================================
-
 function criarCelula(texto) {
   const celula = document.createElement("td");
 
@@ -218,10 +192,6 @@ function criarCelula(texto) {
 
   return celula;
 }
-
-// ============================================
-// CRIAR LINHA DE UM LEAD
-// ============================================
 
 function criarLinhaLeadDashboard(lead, posicao) {
   const linha = document.createElement("tr");
@@ -234,25 +204,26 @@ function criarLinhaLeadDashboard(lead, posicao) {
 
   const segmento = obterValorLead(lead, "segmento", "segmento_empresa");
 
+  const prioridade = obterValorLead(lead, "prioridade");
+
   const status = formatarStatus(obterValorLead(lead, "status"));
 
   const responsavel = obterValorLead(lead, "responsavel", "responsavel_sdr");
 
   const origem = formatarOrigem(obterValorLead(lead, "origem"));
 
-  // ATRIBUTOS PARA OS FILTROS
+  // filtros
 
   linha.dataset.status = normalizarTexto(status);
+  linha.dataset.prioridade = normalizarTexto(prioridade);
   linha.dataset.responsavel = normalizarTexto(responsavel);
   linha.dataset.posicao = posicao;
-
-  // EMPRESA, CONTATO E SEGMENTO
 
   linha.appendChild(criarCelula(empresa));
   linha.appendChild(criarCelula(contato));
   linha.appendChild(criarCelula(segmento));
 
-  // POSIÇÃO NO RANKING
+  //posição no ranking
 
   const celulaPrioridade = document.createElement("td");
   const badgePosicao = document.createElement("span");
@@ -268,7 +239,7 @@ function criarLinhaLeadDashboard(lead, posicao) {
   celulaPrioridade.appendChild(badgePosicao);
   linha.appendChild(celulaPrioridade);
 
-  // STATUS
+  // status
 
   const celulaStatus = document.createElement("td");
   const badgeStatus = document.createElement("span");
@@ -280,12 +251,12 @@ function criarLinhaLeadDashboard(lead, posicao) {
   celulaStatus.appendChild(badgeStatus);
   linha.appendChild(celulaStatus);
 
-  // RESPONSÁVEL E ORIGEM
+  // responsavel e origem
 
   linha.appendChild(criarCelula(responsavel));
   linha.appendChild(criarCelula(origem));
 
-  // BOTÃO DE DETALHES
+  // mais detalhes
 
   const celulaAcoes = document.createElement("td");
   const containerAcoes = document.createElement("div");
@@ -312,10 +283,6 @@ function criarLinhaLeadDashboard(lead, posicao) {
   return linha;
 }
 
-// ============================================
-// RENDERIZAR TABELA
-// ============================================
-
 function renderizarTabelaDashboard(leads) {
   corpoTabelaLeads.innerHTML = "";
 
@@ -332,14 +299,14 @@ function renderizarTabelaDashboard(leads) {
   mensagemSemResultados.hidden = leadsOrdenados.length > 0;
 }
 
-// ============================================
-// FILTRAR LEADS
-// ============================================
+//filtrar leads
 
 function filtrarLeadsDashboard() {
-  const pesquisa = normalizarTexto(campoPesquisa.value);
+  const pesquisa = normalizarTexto(campoPesquisa?.value || "");
 
-  const statusSelecionado = normalizarTexto(filtroStatus.value);
+  const statusSelecionado = normalizarTexto(filtroStatus?.value || "");
+
+  const prioridadeSelecionada = normalizarTexto(filtroPrioridade?.value || "");
 
   const responsavelSelecionado = normalizarTexto(
     filtroResponsavel?.value || "",
@@ -356,6 +323,8 @@ function filtrarLeadsDashboard() {
       formatarStatus(obterValorLead(lead, "status")),
     );
 
+    const prioridade = normalizarTexto(obterValorLead(lead, "prioridade"));
+
     const responsavel = normalizarTexto(
       obterValorLead(lead, "responsavel", "responsavel_sdr"),
     );
@@ -369,33 +338,36 @@ function filtrarLeadsDashboard() {
       (statusSelecionado === "contato" && status === "em contato") ||
       (statusSelecionado === "qualificacao" && status === "em qualificacao");
 
+    const correspondePrioridade =
+      !prioridadeSelecionada ||
+      prioridadeSelecionada === "todas" ||
+      prioridade === prioridadeSelecionada;
+
     const correspondeResponsavel =
       !responsavelSelecionado || responsavel === responsavelSelecionado;
 
-    return correspondePesquisa && correspondeStatus && correspondeResponsavel;
+    return (
+      correspondePesquisa &&
+      correspondeStatus &&
+      correspondePrioridade &&
+      correspondeResponsavel
+    );
   });
 
   renderizarTabelaDashboard(leadsFiltrados);
 }
 
-// ============================================
-// CONFIGURAR EVENTOS DOS FILTROS
-// ============================================
+//configurar eventos
 
 function configurarFiltrosDashboard() {
-  campoPesquisa.addEventListener("input", filtrarLeadsDashboard);
+  campoPesquisa?.addEventListener("input", filtrarLeadsDashboard);
 
-  filtroStatus.addEventListener("change", filtrarLeadsDashboard);
+  filtroStatus?.addEventListener("change", filtrarLeadsDashboard);
 
-  // O filtro antigo de prioridade não é mais utilizado.
-  // Ele será removido do HTML na próxima etapa.
+  filtroPrioridade?.addEventListener("change", filtrarLeadsDashboard);
 
   filtroResponsavel?.addEventListener("change", filtrarLeadsDashboard);
 }
-
-// ============================================
-// CARREGAR LEADS
-// ============================================
 
 async function carregarDashboard() {
   mensagemCarregamento.hidden = false;
@@ -430,10 +402,6 @@ async function carregarDashboard() {
     mensagemCarregamento.hidden = true;
   }
 }
-
-// ============================================
-// INICIALIZAÇÃO
-// ============================================
 
 function iniciarDashboard() {
   configurarFiltrosDashboard();

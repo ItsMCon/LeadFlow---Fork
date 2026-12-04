@@ -1,10 +1,4 @@
-// ============================================
-// LEADFLOW - DETALHES DO LEAD
-// ============================================
-
-// ============================================
-// IDENTIFICAÇÃO DO LEAD
-// ============================================
+//detalhes do lead
 
 function obterIdLead() {
   const parametros = new URLSearchParams(window.location.search);
@@ -12,10 +6,7 @@ function obterIdLead() {
   return parametros.get("id");
 }
 
-// ============================================
-// FORMATAÇÃO DE DATAS
-// ============================================
-
+//formatação de datas
 function formatarDataLead(data) {
   if (!data || data === "--") {
     return "-";
@@ -33,9 +24,7 @@ function formatarDataLead(data) {
   }).format(dataConvertida);
 }
 
-// ============================================
-// PREENCHIMENTO DAS INFORMAÇÕES
-// ============================================
+//preenchimento das informações
 
 function preencherCampo(idElemento, valor) {
   const elemento = document.getElementById(idElemento);
@@ -52,6 +41,7 @@ function preencherDetalhesLead(lead) {
   preencherCampo("telefoneLead", lead.telefone);
   preencherCampo("segmentoLead", lead.segmento);
   preencherCampo("prioridadeLead", lead.prioridade);
+  preencherCampo("prioridadeIA", lead.prioridade);
   preencherCampo("justificativaLead", lead.justificativa);
   preencherCampo("abordagemLead", lead.abordagem);
   preencherCampo("statusLead", lead.status);
@@ -70,6 +60,26 @@ function preencherDetalhesLead(lead) {
 
   preencherCampo("dataAtualizacaoLead", dataAtualizacao);
   preencherCampo("dataAtualizacaoResumo", dataAtualizacao);
+
+  // Atualiza a cor da badge de prioridade no topo.
+  const badgePrioridade = document.getElementById("prioridadeLead");
+
+  if (badgePrioridade) {
+    const prioridadeNormalizada = String(lead.prioridade || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+    badgePrioridade.className = "badge";
+
+    if (prioridadeNormalizada === "alta") {
+      badgePrioridade.classList.add("badge-alta");
+    } else if (prioridadeNormalizada === "baixa") {
+      badgePrioridade.classList.add("badge-baixa");
+    } else {
+      badgePrioridade.classList.add("badge-media");
+    }
+  }
 
   // Atualiza a inicial do avatar.
   const avatar = document.getElementById("avatarLead");
@@ -101,9 +111,7 @@ function preencherDetalhesLead(lead) {
   }
 }
 
-// ============================================
-// HISTÓRICO DE CONTATOS
-// ============================================
+//historico de contato
 
 function renderizarHistoricoContatos(lead) {
   const container = document.getElementById("historicoContatos");
@@ -190,9 +198,7 @@ function renderizarHistoricoContatos(lead) {
   });
 }
 
-// ============================================
-// REGISTRAR NOVA TENTATIVA DE CONTATO
-// ============================================
+//tentativa de contato
 
 function configurarRegistroContato(lead) {
   const formulario = document.getElementById("formularioTentativaContato");
@@ -284,9 +290,7 @@ function configurarRegistroContato(lead) {
   });
 }
 
-// ============================================
-// TRATAMENTO DE LEAD NÃO ENCONTRADO
-// ============================================
+//tratamento de lead
 
 function exibirErroLead() {
   const conteudo = document.getElementById("detalhesLead");
@@ -302,9 +306,7 @@ function exibirErroLead() {
   }
 }
 
-// ============================================
-// ALTERAÇÃO DE STATUS
-// ============================================
+//alteração de status
 
 function configurarAlteracaoStatus(lead) {
   const formulario = document.getElementById("formularioStatus");
@@ -381,9 +383,7 @@ function configurarAlteracaoStatus(lead) {
   });
 }
 
-// ============================================
-// EDIÇÃO DO LEAD
-// ============================================
+//edição e exclusão do lead
 
 function configurarEdicaoLead() {
   const botaoEditar = document.getElementById("botaoEditarLead");
@@ -405,9 +405,7 @@ function configurarEdicaoLead() {
   });
 }
 
-// ============================================
-// INICIALIZAÇÃO
-// ============================================
+//iniciar detalhes do lead
 
 async function iniciarDetalhesLead() {
   const idLead = obterIdLead();

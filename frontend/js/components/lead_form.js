@@ -134,14 +134,62 @@ function limparMensagemSucesso() {
 // PREENCHER FORMULÁRIO NA EDIÇÃO
 // ============================================
 
+function preencherCampoSelectOuInput(elemento, valor) {
+  if (!elemento || !valor) {
+    return;
+  }
+
+  if (elemento.tagName !== "SELECT") {
+    elemento.value = valor;
+    return;
+  }
+
+  const normalizar = (texto) =>
+    String(texto || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+
+  const valorAlvo = normalizar(valor);
+
+  const opcaoExistente = Array.from(elemento.options).find(
+    (opcao) =>
+      normalizar(opcao.value) === valorAlvo ||
+      normalizar(opcao.textContent) === valorAlvo,
+  );
+
+  if (opcaoExistente) {
+    elemento.value = opcaoExistente.value;
+    return;
+  }
+
+  const novaOpcao = document.createElement("option");
+  novaOpcao.value = valor;
+  novaOpcao.textContent = valor;
+  elemento.appendChild(novaOpcao);
+  elemento.value = valor;
+}
+
 function preencherFormularioLead(formulario, lead) {
   formulario.querySelector("#nomeLead").value = lead.nome || "";
   formulario.querySelector("#empresaLead").value = lead.empresa || "";
   formulario.querySelector("#emailLead").value = lead.email || "";
   formulario.querySelector("#telefoneLead").value = lead.telefone || "";
-  formulario.querySelector("#segmentoLead").value = lead.segmento || "";
-  formulario.querySelector("#origemLead").value = lead.origem || "";
-  formulario.querySelector("#responsavelLead").value = lead.responsavel || "";
+
+  preencherCampoSelectOuInput(
+    formulario.querySelector("#segmentoLead"),
+    lead.segmento || lead.nicho,
+  );
+  preencherCampoSelectOuInput(
+    formulario.querySelector("#origemLead"),
+    lead.origem,
+  );
+  preencherCampoSelectOuInput(
+    formulario.querySelector("#responsavelLead"),
+    lead.responsavel,
+  );
+
   formulario.querySelector("#descricaoLead").value = lead.descricao || "";
   formulario.querySelector("#observacoesLead").value = lead.observacoes || "";
 }
@@ -160,11 +208,17 @@ function obterIdLeadDaURL() {
 // CONFIGURAR MODO DE EDIÇÃO
 // ============================================
 
-function configurarEdicaoLead(formulario, idLead) {
+async function configurarEdicaoLead(formulario, idLead) {
   const titulo = document.getElementById("tituloFormulario");
   const botaoSalvar = document.getElementById("botaoSalvarLead");
 
-  const lead = buscarLeadPorId(idLead);
+  let lead = null;
+
+  try {
+    lead = await buscarLeadPorId(idLead);
+  } catch (erro) {
+    console.error("Erro ao carregar lead para edição:", erro);
+  }
 
   if (!lead) {
     exibirErrosFormulario(["Não foi possível encontrar o lead solicitado."]);
@@ -269,7 +323,7 @@ function configurarEnvioFormulario(formulario) {
 // INICIALIZAR FORMULÁRIO
 // ============================================
 
-function iniciarFormularioLead() {
+async function iniciarFormularioLead() {
   const formulario = document.getElementById("formularioLead");
 
   if (!formulario) {
@@ -279,7 +333,7 @@ function iniciarFormularioLead() {
   const idLead = obterIdLeadDaURL();
 
   if (idLead) {
-    const edicaoIniciada = configurarEdicaoLead(formulario, idLead);
+    const edicaoIniciada = await configurarEdicaoLead(formulario, idLead);
 
     if (!edicaoIniciada) {
       return;

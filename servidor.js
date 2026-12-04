@@ -11,12 +11,52 @@ const {
 const { executarScraping } = require("./webscraping/dist/scraper");
 const { gerarRanking } = require("./ai-service/src/ranking");
 
+const path = require("path");
 const app = express();
+const prisma = new PrismaClient();
+app.use(express.json());
+
 const cors = require("cors");
 app.use(cors());
-const prisma = new PrismaClient();
+app.use(express.static(path.join(__dirname, "frontend")));
 
-app.use(express.json());
+app.get("/", (req, res) => {
+  res.redirect("/pages/dashboard.html");
+});
+
+// Garante um e-mail válido na tabela Sdr para evitar erro de chave estrangeira
+async function resolverSdrEmail(valor) {
+  if (!valor || !String(valor).trim()) return null;
+  const texto = String(valor).trim();
+
+  const existente = await prisma.sdr.findFirst({
+    where: {
+      OR: [{ email: texto }, { nome: texto }],
+    },
+  });
+
+  if (existente) return existente.email;
+
+  const emailGerado = texto.includes("@")
+    ? texto
+    : `${texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ".")}@leadflow.local`;
+
+  const criado = await prisma.sdr.upsert({
+    where: { email: emailGerado },
+    update: {},
+    create: {
+      email: emailGerado,
+      nome: texto,
+      cargo: "SDR",
+    },
+  });
+
+  return criado.email;
+}
 
 const DOMINIOS_PESSOAIS = new Set([
   "gmail.com",
@@ -147,6 +187,29 @@ app.post("/api/webhooks/leads", async (req, res) => {
       await registrarErroIA(prisma, leadAtualizado.id);
     }
 
+
+    // Aplica dados extras enviados pelo formulário (quando não sobrescritos pelo scraping)
+
+    const extrasFormulario = {};
+    if (!leadAtualizado.nicho && (req.body.segmento || req.body.nicho)) {
+      extrasFormulario.nicho = req.body.segmento || req.body.nicho;
+    }
+    if (req.body.origem && String(req.body.origem).toUpperCase() === "SDR") {
+      extrasFormulario.origem = "SDR";
+    }
+    if (req.body.responsavel || req.body.responsavelSdr) {
+      extrasFormulario.responsavelSdr = await resolverSdrEmail(
+        req.body.responsavel || req.body.responsavelSdr
+      );
+    }
+
+    if (Object.keys(extrasFormulario).length > 0) {
+      leadAtualizado = await prisma.lead.update({
+        where: { id: leadAtualizado.id },
+        data: extrasFormulario,
+      });
+    }
+
     const leadCompleto = await prisma.lead.findUnique({
       where: { id: leadAtualizado.id },
       include: { analises: true },
@@ -171,11 +234,16 @@ app.post("/api/webhooks/leads", async (req, res) => {
   }
 });
 
+// Listar todos os leads (usado pelo Dashboard)
 app.get("/api/leads", async (req, res) => {
   try {
     const leads = await prisma.lead.findMany({
       orderBy: { criadoEm: "desc" },
-      include: { analises: true },
+      include: {
+        analises: true,
+        responsavel: true,
+        operacoes: true,
+      },
     });
     return res.json(leads);
   } catch (erro) {
@@ -184,27 +252,83 @@ app.get("/api/leads", async (req, res) => {
   }
 });
 
+// Buscar 1 lead específico (usado pelos Detalhes e Edição)
+app.get("/api/leads/:id", async (req, res) => {
+  try {
+    const lead = await prisma.lead.findUnique({
+      where: { id: req.params.id },
+      include: {
+        analises: true,
+        responsavel: true,
+        operacoes: true,
+      },
+    });
+
+    if (!lead) {
+      return res.status(404).json({ erro: "Lead não encontrado." });
+    }
+
+    return res.json(lead);
+  } catch (erro) {
+    console.error("Erro ao buscar lead:", erro);
+    return res.status(500).json({ erro: "Erro interno ao buscar lead." });
+  }
+});
+
 app.patch("/api/leads/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { situacao, responsavelSdr, nicho, nomeEmpresa, descricao } = req.body;
-
     const leadExiste = await prisma.lead.findUnique({ where: { id } });
+
     if (!leadExiste) {
       return res.status(404).json({ erro: "Lead não encontrado." });
     }
 
+    const dados = req.body;
     const dadosAtualizacao = {};
-    if (situacao !== undefined) dadosAtualizacao.situacao = situacao;
-    if (responsavelSdr !== undefined) dadosAtualizacao.responsavelSdr = responsavelSdr;
-    if (nicho !== undefined) dadosAtualizacao.nicho = nicho;
-    if (nomeEmpresa !== undefined) dadosAtualizacao.nomeEmpresa = nomeEmpresa;
-    if (descricao !== undefined) dadosAtualizacao.descricao = descricao;
+
+    if (dados.nome !== undefined || dados.nomePessoa !== undefined) {
+      dadosAtualizacao.nomePessoa = dados.nome ?? dados.nomePessoa;
+    }
+    if (dados.empresa !== undefined || dados.nomeEmpresa !== undefined) {
+      dadosAtualizacao.nomeEmpresa = dados.empresa ?? dados.nomeEmpresa;
+    }
+    if (dados.email !== undefined) {
+      dadosAtualizacao.email = dados.email;
+    }
+    if (dados.telefone !== undefined || dados.whatsapp !== undefined) {
+      dadosAtualizacao.whatsapp = String(dados.telefone ?? dados.whatsapp).replace(/\D/g, "");
+    }
+    if (dados.segmento !== undefined || dados.nicho !== undefined) {
+      dadosAtualizacao.nicho = dados.segmento ?? dados.nicho;
+    }
+    if (dados.status !== undefined || dados.situacao !== undefined) {
+      dadosAtualizacao.situacao = dados.status ?? dados.situacao;
+    }
+    if (dados.descricao !== undefined) {
+      dadosAtualizacao.descricao = dados.descricao;
+    }
+    if (dados.solucaoInteresse !== undefined) {
+      dadosAtualizacao.solucaoInteresse = dados.solucaoInteresse;
+    }
+    if (dados.origem !== undefined) {
+      dadosAtualizacao.origem =
+        String(dados.origem).toUpperCase() === "SDR" ? "SDR" : "SITE";
+    }
+    if (dados.responsavel !== undefined || dados.responsavelSdr !== undefined) {
+      dadosAtualizacao.responsavelSdr = await resolverSdrEmail(
+        dados.responsavel ?? dados.responsavelSdr
+      );
+    }
 
     const leadAtualizado = await prisma.lead.update({
       where: { id },
       data: dadosAtualizacao,
-      include: { analises: true },
+      include: {
+        analises: true,
+        responsavel: true,
+        operacoes: true,
+      },
     });
 
     return res.json({
@@ -217,6 +341,126 @@ app.patch("/api/leads/:id", async (req, res) => {
   }
 });
 
+app.post("/api/leads/:id/contatos", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { canal, resultado, observacao, responsavel } = req.body;
+
+    const lead = await prisma.lead.findUnique({ where: { id } });
+    if (!lead) {
+      return res.status(404).json({ erro: "Lead não encontrado." });
+    }
+
+    const sdrEmail =
+      lead.responsavelSdr ||F|
+      (await resolverSdrEmail(responsavel || "sdr@leadflow.local"));
+
+    const operacao = await prisma.operacao.upsert({
+      where: {
+        sdrEmail_leadId: {
+          sdrEmail,
+          leadId: id,
+        },
+      },
+      update: {
+        tentativasContato: { increment: 1 },
+        ultimoContato: new Date(),
+      },
+      create: {
+        sdrEmail,
+        leadId: id,
+        tentativasContato: 1,
+        ultimoContato: new Date(),
+      },
+    });
+
+    await prisma.lead.update({
+      where: { id },
+      data: { atualizadoEm: new Date() },
+    });
+
+    return res.status(201).json({
+      id: `${sdrEmail}-${id}-${operacao.tentativasContato}`,
+      numero: operacao.tentativasContato,
+      data: new Date().toISOString(),
+      canal,
+      resultado,
+      observacao: observacao?.trim() || "",
+      responsavel: responsavel || sdrEmail,
+    });
+  } catch (erro) {
+    console.error("Erro ao registrar tentativa de contato:", erro);
+    return res.status(500).json({ erro: "Erro interno ao registrar contato." });
+  }
+});
+
+app.post("/api/login", async (req, res) => {
+  try {
+    const { email, senha } = req.body;
+
+    if (!email || !senha) {
+      return res.status(400).json({ erro: "Informe e-mail e senha." });
+    }
+
+    const sdr = await prisma.sdr.findUnique({
+      where: { email: String(email).trim().toLowerCase() },
+    });
+
+    if (!sdr || (sdr.senhaHash && sdr.senhaHash !== String(senha))) {
+      return res.status(401).json({ erro: "E-mail ou senha inválidos." });
+    }
+
+    return res.json({
+      mensagem: "Login realizado com sucesso!",
+      usuario: {
+        email: sdr.email,
+        nome: sdr.nome,
+        cargo: sdr.cargo || "SDR",
+      },
+    });
+  } catch (erro) {
+    console.error("Erro ao realizar login:", erro);
+    return res.status(500).json({ erro: "Erro interno ao autenticar." });
+  }
+});
+
+app.delete("/api/leads/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const emailSolicitante = req.headers["x-usuario-email"];
+
+    if (!emailSolicitante) {
+      return res.status(401).json({ erro: "Usuário não autenticado." });
+    }
+
+    const sdr = await prisma.sdr.findUnique({
+      where: { email: String(emailSolicitante).trim().toLowerCase() },
+    });
+
+    const cargoNormalizado = String(sdr?.cargo || "").trim().toLowerCase();
+    if (!sdr || (cargoNormalizado !== "administrador" && cargoNormalizado !== "admin")) {
+      return res.status(403).json({
+        erro: "Acesso negado. Apenas administradores podem excluir leads.",
+      });
+    }
+
+    const leadExiste = await prisma.lead.findUnique({ where: { id } });
+    if (!leadExiste) {
+      return res.status(404).json({ erro: "Lead não encontrado." });
+    }
+
+    await prisma.$transaction([
+      prisma.operacao.deleteMany({ where: { leadId: id } }),
+      prisma.ia.deleteMany({ where: { leadId: id } }),
+      prisma.lead.delete({ where: { id } }),
+    ]);
+
+    return res.json({ mensagem: "Lead excluído com sucesso!" });
+  } catch (erro) {
+    console.error("Erro ao excluir lead:", erro);
+    return res.status(500).json({ erro: "Erro interno ao excluir lead." });
+  }
+});
 
 const PORT = 3000;
 app.listen(PORT, () => {

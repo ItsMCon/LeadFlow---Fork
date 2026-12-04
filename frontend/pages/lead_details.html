@@ -67,18 +67,18 @@
 
         <div class="sidebar-rodape">
           <div class="usuario-sidebar">
-            <div class="avatar">A</div>
+            <div class="avatar" id="avatarUsuario">A</div>
 
             <div class="usuario-informacoes">
-              <strong>Administrador</strong>
-              <span>Conta administrativa</span>
+              <strong id="nomeUsuarioSidebar">Carregando...</strong>
+              <span id="tipoUsuarioSidebar">Usuário</span>
             </div>
           </div>
 
-          <a href="login.html" class="nav-link botao-sair">
+          <button type="button" id="botaoSair" class="nav-link botao-sair">
             <span class="nav-icone">↪</span>
             <span>Sair</span>
-          </a>
+          </button>
         </div>
       </aside>
 
@@ -107,11 +107,11 @@
           </div>
 
           <div class="cabecalho-usuario">
-            <div class="usuario-avatar">A</div>
+            <div class="usuario-avatar" id="avatarUsuarioCabecalho">A</div>
 
             <div class="usuario-texto">
-              <strong>Administrador</strong>
-              <span>Conta administrativa</span>
+              <strong id="nomeUsuarioCabecalho">Carregando...</strong>
+              <span id="descricaoUsuarioCabecalho">Usuário</span>
             </div>
           </div>
         </header>
@@ -212,7 +212,7 @@
                   </div>
                 </div>
 
-                <!-- IDs mantidos para compatibilidade com o JavaScript antigo -->
+                <!-- IDs mantidos para compatibilidade -->
                 <div hidden>
                   <span id="idLeadResumo">--</span>
                   <span id="dataCadastroResumo">--</span>
@@ -371,12 +371,10 @@
     </div>
 
     <!-- JAVASCRIPT -->
-    <script src="../js/utils/dom.js" defer></script>
-    <script src="../js/utils/formatters.js" defer></script>
     <script src="../js/services/api.js" defer></script>
+    <script src="../js/services/auth.js" defer></script>
     <script src="../js/services/leads2.js" defer></script>
     <script src="../js/components/sidebar.js" defer></script>
-    <script src="../js/components/header.js" defer></script>
     <script src="../js/pages/lead_details.js" defer></script>
   </body>
 </html>

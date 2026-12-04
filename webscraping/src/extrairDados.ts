@@ -1,13 +1,7 @@
 import { load } from "cheerio";
 import type { DadosExtraidos } from "./types.js";
 
-// ============================================
-// LEADFLOW - EXTRAÇÃO DE DADOS
-// ============================================
-
-// ============================================
-// EXTRAIR INFORMAÇÕES DO HTML
-// ============================================
+//extrair dados
 
 export function extrairDados(html: string): DadosExtraidos {
   const $ = load(html);
