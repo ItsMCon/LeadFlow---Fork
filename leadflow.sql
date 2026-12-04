@@ -1,7 +1,7 @@
 
 
 CREATE DATABASE IF NOT EXISTS leadflow;
-USE leadflow;
+USE leadflow_prisma;
 
 DROP TABLE IF EXISTS operacao;
 DROP TABLE IF EXISTS ia;
